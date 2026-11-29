@@ -1,14 +1,18 @@
 package steps;
 
+import io.qameta.allure.Step;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import model.CourierModel;
+import org.apache.http.HttpStatus;
 
 import static data.CourierData.*;
 import static io.restassured.RestAssured.given;
+import static org.apache.http.HttpStatus.*;
 
 public class CourierSteps {
 
+    @Step("Create courier")
     public static Response createCourier(CourierModel courier){
         return given()
                 .log().all()
@@ -21,6 +25,7 @@ public class CourierSteps {
 
     }
 
+    @Step("Login courier")
     public static Response loginCourier(CourierModel courier) {
         return given()
                 .log().all()
@@ -31,15 +36,17 @@ public class CourierSteps {
                 .then()
                 .extract().response();
     }
+    @Step("Get courier ID")
     public static int getCourierId(CourierModel courier) {
         return loginCourier(courier)
                 .then()
-                .statusCode(200)
+                .statusCode(SC_OK)
                 .extract()
                 .jsonPath()
                 .getInt("id");
     }
 
+    @Step("Delete courier")
     public static Response deleteCourier(int courierId) {
         return given()
                 .log().all()

@@ -6,6 +6,7 @@ import org.junit.Test;
 import org.junit.After;
 
 import static data.CourierData.*;
+import static org.apache.http.HttpStatus.*;
 import static org.hamcrest.Matchers.equalTo;
 import static steps.CourierSteps.*;
 
@@ -21,7 +22,7 @@ public class CreateCourierTest extends BaseApiTest {
         createCourier(courier)
                 .then()
                 .log().all()
-                .statusCode(201)
+                .statusCode(SC_CREATED)
                 .body("ok", equalTo(true));
     }
 
@@ -37,7 +38,7 @@ public class CreateCourierTest extends BaseApiTest {
         createCourier(duplicate)
                 .then()
                 .log().all()
-                .statusCode(409)
+                .statusCode(SC_CONFLICT)
                 .body("message", equalTo("Этот логин уже используется. Попробуйте другой."));
     }
 
@@ -49,7 +50,7 @@ public class CreateCourierTest extends BaseApiTest {
         createCourier(noLoginCourier)
                 .then()
                 .log().all()
-                .statusCode(400)
+                .statusCode(SC_BAD_REQUEST)
                 .body("message", equalTo("Недостаточно данных для создания учетной записи"));
     }
 
@@ -61,7 +62,7 @@ public class CreateCourierTest extends BaseApiTest {
         createCourier(noPasswordCourier)
                 .then()
                 .log().all()
-                .statusCode(400)
+                .statusCode(SC_BAD_REQUEST)
                 .body("message", equalTo("Недостаточно данных для создания учетной записи"));
     }
 
@@ -70,7 +71,7 @@ public class CreateCourierTest extends BaseApiTest {
     public void cleanUp() {
         if (courier != null) {
             Response loginResponse = loginCourier(courier);
-            if (loginResponse.statusCode() == 200) {
+            if (loginResponse.statusCode() == SC_OK) {
                 deleteCourier(loginResponse.jsonPath().getInt("id"));
             }
         }
